@@ -1,41 +1,42 @@
-# EventHive — Database Design & SQL Queries
+# EventHive
 
-## Overview
-
-EventHive is an event management platform database. It allows organizers to create events and attendees to book tickets for those events.
-
-## Database
-
-- **Database name:** eventhive
-- **PostgreSQL version:** 16
+EventHive is an event management platform database built with PostgreSQL. Organizers can create events and users can book tickets. The database handles seat availability, booking history, and revenue reporting.
 
 ## Table Relationships
 
-- A **User** can organize zero or more **Events** (1:N)
-- A **User** can make zero or more **Bookings** (1:N)
-- An **Event** can have zero or more **Bookings** (1:N)
-- A **User** attends many **Events** through **Bookings** (M:N via bookings)
+There are three tables: `users`, `events`, and `bookings`.
+
+**users → events (1:N)**
+One user (organizer) can run many events. Each event belongs to exactly one organizer.
+
+**users → bookings (1:N)**
+One user (attendee) can make many bookings. Each booking belongs to exactly one user.
+
+**events → bookings (1:N)**
+One event can receive many bookings. Each booking is for exactly one event.
+
+**users ↔ events (M:N via bookings)**
+A user can attend many events, and an event can have many attendees. This many-to-many relationship is resolved through the `bookings` table.
+
+## Business Rules
+
+- A booking starts as `confirmed` and can be changed to `cancelled`
+- Confirmed bookings reduce available seats; cancellations restore them
+- Bookings are rejected if there are not enough seats
+- An organizer cannot book their own event
+- Ticket price at booking time is stored directly — later price changes do not affect existing bookings
 
 ## Files
 
-| File              | Purpose                                      |
-| ----------------- | -------------------------------------------- |
-| `schema.sql`      | Table definitions, constraints, and triggers |
-| `queries.sql`     | Four SQL queries for the assignment          |
-| `sample_data.sql` | Sample data for local testing only           |
+| File | Purpose |
+|---|---|
+| `schema.sql` | Table definitions, constraints, and triggers |
+| `queries.sql` | Four SQL queries for the assignment |
 
 ## How to Run
 
 ```bash
-# Create database
 createdb eventhive
-
-# Apply schema
 psql -d eventhive -f schema.sql
-
-# Load sample data (for testing only)
-psql -d eventhive -f sample_data.sql
-
-# Run queries
 psql -d eventhive -f queries.sql
 ```
