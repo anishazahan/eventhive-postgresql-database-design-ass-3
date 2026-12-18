@@ -1,0 +1,5 @@
+-- EventHive · database schema
+
+DROP TABLE IF EXISTS bookings;
+DROP TABLE IF EXISTS events;
+DROP TABLE IF EXISTS users;
