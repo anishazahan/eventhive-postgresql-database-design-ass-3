@@ -1,14 +1,9 @@
--- EventHive · Sample Data - local testing only
--- Do NOT submit this file. It is for development and query validation.
-
--- Run schema.sql first before running this file.
+-- sample data (testing only)
 
 BEGIN;
 SET LOCAL TIME ZONE 'Asia/Dhaka';
 
--- ============================================================
--- Users (5 rows, IDs 1–5)
--- ============================================================
+-- insert users
 INSERT INTO users (id, name, email, password, role)
 OVERRIDING SYSTEM VALUE
 VALUES
@@ -18,26 +13,19 @@ VALUES
     (4, 'Arif Rahman', 'arif@example.com',  '$2y$10$ZsYsdQOoi26dCOge9JzlAOUCD9mt7BKJG45rKSAikeDRw1iJJdO7m', 'attendee'),
     (5, 'Jui Roy',     'jui@example.com',   '$2y$10$/0Tos9aGhI5DiD6dbmLFT.9zSxEjQc1LVOSf36gKd19eUXODC7GnS', 'attendee');
 
--- ============================================================
--- Events (7 rows, IDs 101–107)
--- available_seats starts at total_seats — the booking trigger
--- will decrement them automatically when bookings are inserted.
--- ============================================================
+-- insert events
 INSERT INTO events (id, title, description, category, date, location, total_seats, available_seats, price, organizer_id)
 OVERRIDING SYSTEM VALUE
 VALUES
-    (101, 'SQL Bootcamp',   'Practice joins and grouping.',      'tech',     '2027-02-12 10:00:00+06', 'Dhaka',      12, 12, 500.00, 1),
-    (102, 'Acoustic Night', 'Live acoustic music.',              'music',    '2027-02-08 18:00:00+06', 'Dhaka',      10, 10, 800.00, 2),
-    (103, 'Git Workshop',   'Learn Git with a team.',            'tech',     '2027-02-01 09:00:00+06', 'Online',     20, 20,   0.00, 1),
-    (104, 'SQL Bootcamp',   'Explore relational databases.',     'tech',     '2027-02-20 10:00:00+06', 'Chattogram',  6,  6, 350.00, 2),
-    (105, 'Design Lab',     'Build a design system.',            'workshop', '2027-02-18 15:00:00+06', 'Khulna',     25, 25, 350.00, 1),
-    (106, 'Cloud Basics',   'Learn cloud fundamentals.',         'tech',     '2027-01-31 14:00:00+06', 'Online',     15, 15, 250.00, 2),
-    (107, 'Photo Walk',     'Practice outdoor photography.',     'workshop', '2027-02-14 08:00:00+06', 'Sylhet',     10, 10, 600.00, 2);
+    (101, 'SQL Bootcamp',   'Practice joins and grouping.',   'tech',     '2027-02-12 10:00:00+06', 'Dhaka',      12, 12, 500.00, 1),
+    (102, 'Acoustic Night', 'Live acoustic music.',           'music',    '2027-02-08 18:00:00+06', 'Dhaka',      10, 10, 800.00, 2),
+    (103, 'Git Workshop',   'Learn Git with a team.',         'tech',     '2027-02-01 09:00:00+06', 'Online',     20, 20,   0.00, 1),
+    (104, 'SQL Bootcamp',   'Explore relational databases.',  'tech',     '2027-02-20 10:00:00+06', 'Chattogram',  6,  6, 350.00, 2),
+    (105, 'Design Lab',     'Build a design system.',         'workshop', '2027-02-18 15:00:00+06', 'Khulna',     25, 25, 350.00, 1),
+    (106, 'Cloud Basics',   'Learn cloud fundamentals.',      'tech',     '2027-01-31 14:00:00+06', 'Online',     15, 15, 250.00, 2),
+    (107, 'Photo Walk',     'Practice outdoor photography.',  'workshop', '2027-02-14 08:00:00+06', 'Sylhet',     10, 10, 600.00, 2);
 
--- ============================================================
--- Bookings (15 rows, IDs 1–15)
--- Trigger auto-adjusts available_seats for confirmed bookings.
--- ============================================================
+-- insert bookings
 INSERT INTO bookings (id, event_id, attendee_id, tickets_booked, total_price, status)
 OVERRIDING SYSTEM VALUE
 VALUES
