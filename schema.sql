@@ -6,6 +6,7 @@ DROP TABLE IF EXISTS users;
 
 DROP FUNCTION IF EXISTS set_updated_at CASCADE;
 DROP FUNCTION IF EXISTS manage_seat_availability CASCADE;
+DROP FUNCTION IF EXISTS prevent_organizer_self_booking CASCADE;
 
 -- users table
 CREATE TABLE users (
@@ -107,3 +108,22 @@ $$ LANGUAGE plpgsql;
 CREATE TRIGGER trg_bookings_seat_availability
     AFTER INSERT OR UPDATE ON bookings
     FOR EACH ROW EXECUTE FUNCTION manage_seat_availability();
+
+-- trigger function: prevent organizer from booking their own event
+CREATE OR REPLACE FUNCTION prevent_organizer_self_booking()
+RETURNS TRIGGER AS $$
+BEGIN
+    IF EXISTS (
+        SELECT 1 FROM events
+        WHERE id = NEW.event_id
+          AND organizer_id = NEW.attendee_id
+    ) THEN
+        RAISE EXCEPTION 'Organizer cannot book their own event (event_id: %)', NEW.event_id;
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_prevent_organizer_self_booking
+    BEFORE INSERT OR UPDATE ON bookings
+    FOR EACH ROW EXECUTE FUNCTION prevent_organizer_self_booking();
