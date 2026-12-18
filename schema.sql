@@ -15,3 +15,21 @@ CREATE TABLE users (
     created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- events table
+CREATE TABLE events (
+    id               INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    title            VARCHAR(255) NOT NULL,
+    description      TEXT NOT NULL,
+    category         VARCHAR(100) NOT NULL,
+    date             TIMESTAMPTZ NOT NULL,
+    location         VARCHAR(255) NOT NULL,
+    total_seats      INTEGER NOT NULL CHECK (total_seats > 0),
+    available_seats  INTEGER NOT NULL CHECK (available_seats >= 0),
+    price            NUMERIC(10, 2) NOT NULL DEFAULT 0.00 CHECK (price >= 0),
+    organizer_id     INTEGER NOT NULL REFERENCES users(id),
+    created_at       TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at       TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+
+    CONSTRAINT available_seats_max CHECK (available_seats <= total_seats)
+);
