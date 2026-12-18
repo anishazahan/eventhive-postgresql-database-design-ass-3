@@ -1,4 +1,4 @@
--- EventHive · database schema
+-- eventhive schema
 
 DROP TABLE IF EXISTS bookings;
 DROP TABLE IF EXISTS events;
@@ -51,7 +51,7 @@ CREATE TABLE bookings (
     updated_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- trigger function: auto-refresh, updated_at on every update
+-- auto refresh updated_at
 CREATE OR REPLACE FUNCTION set_updated_at()
 RETURNS TRIGGER AS $$
 BEGIN
@@ -72,11 +72,11 @@ CREATE TRIGGER trg_bookings_updated_at
     BEFORE UPDATE ON bookings
     FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
--- trigger function: manage available seats on booking insert/update
+-- manage seat availability
 CREATE OR REPLACE FUNCTION manage_seat_availability()
 RETURNS TRIGGER AS $$
 BEGIN
-    -- new confirmed booking: check seats and decrement
+
     IF TG_OP = 'INSERT' AND NEW.status = 'confirmed' THEN
         IF (SELECT available_seats FROM events WHERE id = NEW.event_id) < NEW.tickets_booked THEN
             RAISE EXCEPTION 'Not enough seats available for event %', NEW.event_id;
@@ -85,13 +85,13 @@ BEGIN
             SET available_seats = available_seats - NEW.tickets_booked
             WHERE id = NEW.event_id;
 
-    -- booking cancel and restore seats
+
     ELSIF TG_OP = 'UPDATE' AND OLD.status = 'confirmed' AND NEW.status = 'cancelled' THEN
         UPDATE events
             SET available_seats = available_seats + OLD.tickets_booked
             WHERE id = NEW.event_id;
 
-    -- booking re-confirmed anddecrement seats again
+
     ELSIF TG_OP = 'UPDATE' AND OLD.status = 'cancelled' AND NEW.status = 'confirmed' THEN
         IF (SELECT available_seats FROM events WHERE id = NEW.event_id) < NEW.tickets_booked THEN
             RAISE EXCEPTION 'Not enough seats available for event %', NEW.event_id;
@@ -109,7 +109,7 @@ CREATE TRIGGER trg_bookings_seat_availability
     AFTER INSERT OR UPDATE ON bookings
     FOR EACH ROW EXECUTE FUNCTION manage_seat_availability();
 
--- trigger function: prevent organizer from booking their own event
+-- block self booking
 CREATE OR REPLACE FUNCTION prevent_organizer_self_booking()
 RETURNS TRIGGER AS $$
 BEGIN
